@@ -106,15 +106,20 @@ static void applySwitchThreadHints(const char* name) {
         svcSetThreadCoreMask(CUR_THREAD_HANDLE, targetCore, (u32)affinityMask);
     }
     // Threads inherit the priority of their creator, which is a borealis pool
-    // worker at 0x3A. Horizon does not time-slice threads of equal priority,
-    // so give the latency-critical stream threads a priority just above the
-    // UI thread (0x2C) to keep any busy worker from delaying them.
+    // worker at 0x3A. On Horizon a lower number always runs first on its core,
+    // and threads of equal priority are not time-sliced. The client's UI
+    // thread runs at 0x20, so the latency-critical stream threads go just
+    // above it, at 0x1F: a busy UI frame must not delay them. The client's
+    // input poll sits above these, at 0x1E. hbloader allows 0x1C to 0x3B.
+    // Above the UI, these threads must keep blocking on the network or on a
+    // queue between frames: one that spins on core 0 (AudioRecv, the pings)
+    // would freeze the UI instead of only slowing it.
     if (strncmp(name, "VideoRecv", 9) == 0 ||
         strncmp(name, "VideoDec", 8) == 0 ||
         strncmp(name, "AudioRecv", 9) == 0 ||
         strncmp(name, "AudioDec", 8) == 0 ||
         strncmp(name, "InputSend", 9) == 0) {
-        svcSetThreadPriority(CUR_THREAD_HANDLE, 0x2A);
+        svcSetThreadPriority(CUR_THREAD_HANDLE, 0x1F);
     }
 }
 #endif
