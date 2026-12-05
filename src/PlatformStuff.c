@@ -111,6 +111,9 @@ static void applySwitchThreadHints(const char* name) {
     // thread runs at 0x20, so the latency-critical stream threads go just
     // above it, at 0x1F: a busy UI frame must not delay them. The client's
     // input poll sits above these, at 0x1E. hbloader allows 0x1C to 0x3B.
+    // Above the UI, these threads must keep blocking on the network or on a
+    // queue between frames: one that spins on core 0 (AudioRecv, the pings)
+    // would freeze the UI instead of only slowing it.
     if (strncmp(name, "VideoRecv", 9) == 0 ||
         strncmp(name, "VideoDec", 8) == 0 ||
         strncmp(name, "AudioRecv", 9) == 0 ||
