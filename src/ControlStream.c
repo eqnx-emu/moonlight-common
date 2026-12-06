@@ -1705,8 +1705,8 @@ int sendInputPacketOnControlStream(unsigned char* data, int length, uint8_t chan
 }
 
 // Called by InputLatency.c after a gamepad packet to send a mark on the same channel
-int sendInputLatencyMarkOnControlStream(uint32_t seq, uint8_t channelId) {
-    uint32_t payload = LE32(seq);
+int sendInputLatencyMarkOnControlStream(uint64_t sentUs, uint8_t channelId) {
+    uint64_t payload = LE64(sentUs);
 
     if (sendMessageAndForget(SS_INPUT_LATENCY_MARK_PTYPE, sizeof(payload), &payload, channelId, ENET_PACKET_FLAG_RELIABLE, false) == 0) {
         return -1;

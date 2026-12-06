@@ -124,7 +124,7 @@ void connectionSawFrame(uint32_t frameIndex);
 void connectionSendFrameFecStatus(PSS_FRAME_FEC_STATUS fecStatus);
 int sendInputPacketOnControlStream(unsigned char* data, int length, uint8_t channelId, uint32_t flags, bool moreData);
 void flushInputOnControlStream(void);
-int sendInputLatencyMarkOnControlStream(uint32_t seq, uint8_t channelId);
+int sendInputLatencyMarkOnControlStream(uint64_t sentUs, uint8_t channelId);
 void sendInputLatencyMark(uint8_t channelId);
 void handleInputLatencyReport(char* payload, int length);
 bool isControlDataInTransit(void);
