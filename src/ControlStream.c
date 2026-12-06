@@ -1292,8 +1292,11 @@ static void controlReceiveThreadFunc(void* context) {
                 hdrEnabled = (enableByte != 0);
             }
 
+            if (ctlHdr->type == SS_INPUT_LATENCY_REPORT_PTYPE) {
+                handleInputLatencyReport((char*)(ctlHdr + 1), packetLength - (int)sizeof(*ctlHdr));
+            }
             // Process client callbacks in a separate thread
-            if (needsAsyncCallback(ctlHdr->type)) {
+            else if (needsAsyncCallback(ctlHdr->type)) {
                 queueAsyncCallback(ctlHdr, packetLength);
             }
             else if (ctlHdr->type == packetTypes[IDX_TERMINATION]) {
@@ -1695,6 +1698,17 @@ int sendInputPacketOnControlStream(unsigned char* data, int length, uint8_t chan
 
     // Send the input data (no reply expected)
     if (sendMessageAndForget(packetTypes[IDX_INPUT_DATA], length, data, channelId, flags, moreData) == 0) {
+        return -1;
+    }
+
+    return 0;
+}
+
+// Called by InputLatency.c after a gamepad packet to send a mark on the same channel
+int sendInputLatencyMarkOnControlStream(uint64_t sentUs, uint8_t channelId) {
+    uint64_t payload = LE64(sentUs);
+
+    if (sendMessageAndForget(SS_INPUT_LATENCY_MARK_PTYPE, sizeof(payload), &payload, channelId, ENET_PACKET_FLAG_RELIABLE, false) == 0) {
         return -1;
     }
 
