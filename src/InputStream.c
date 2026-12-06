@@ -605,10 +605,17 @@ static void inputSendThreadProc(void* context) {
             continue;
         }
 
+        // Sending may encrypt the packet in place, so check its type first
+        bool isGamepad = holder->packet.header.magic == multiControllerMagicLE;
+
         // Encrypt and send the input packet
         if (!sendInputPacket(holder, LbqGetItemCount(&packetQueue) > 0)) {
             freePacketHolder(holder);
             return;
+        }
+
+        if (isGamepad) {
+            sendInputLatencyMark(holder->channelId);
         }
 
         freePacketHolder(holder);
