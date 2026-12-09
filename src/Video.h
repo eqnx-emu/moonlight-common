@@ -78,6 +78,10 @@ typedef struct _SS_LTR_FRAME_ACK {
 
 // Fields are little-endian
 #define SS_RFI_REQUEST_PTYPE 0x0301
+
+// Equinox extension: input latency marks (InputLatency.c)
+#define SS_INPUT_LATENCY_MARK_PTYPE 0x5580
+#define SS_INPUT_LATENCY_REPORT_PTYPE 0x5581
 typedef struct _SS_RFI_REQUEST {
     uint32_t firstFrameIndex;
     uint32_t reserved1;
